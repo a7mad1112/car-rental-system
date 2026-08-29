@@ -7,6 +7,8 @@ import SignIn from './pages/SignIn'
 import SignUp from './pages/SignUp'
 import MainPage from './pages/MainPage'
 import ProfileSettings from './pages/ProfileSettings'
+import MyBookings from './pages/MyBookings'
+import AdminDashboard from './pages/AdminDashboard'
 
 const AppLayout = () => {
   return (
@@ -37,7 +39,8 @@ function App() {
                 <Route element={<AppLayout />}>
                   <Route path="/" element={<MainPage />} />
                   <Route path="/profile" element={<ProfileSettings />} />
-                  <Route path="/bookings" element={<div className="card glass"><h2>My Bookings (To be implemented in a dedicated view)</h2></div>} />
+                  <Route path="/bookings" element={<MyBookings />} />
+                  <Route path="/admin" element={<AdminDashboard />} />
                 </Route>
               </Route>
             </Routes>
