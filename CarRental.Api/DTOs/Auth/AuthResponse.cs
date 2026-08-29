@@ -1,0 +1,7 @@
+namespace CarRental.Api.DTOs.Auth;
+
+public class AuthResponse
+{
+    public string Token { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+}
