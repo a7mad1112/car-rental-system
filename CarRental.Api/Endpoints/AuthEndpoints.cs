@@ -3,6 +3,7 @@ using CarRental.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
 using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarRental.Api.Endpoints;
 
@@ -36,6 +37,46 @@ public static class AuthEndpoints
             var role = user.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
             
             return Results.Ok(new { Email = email, Role = role });
+        }).RequireAuthorization();
+
+        app.MapGet("/api/auth/profile", async (ClaimsPrincipal user, CarRental.Api.Data.AppDbContext context) =>
+        {
+            var email = user.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+            var dbUser = await context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (dbUser == null) return Results.NotFound();
+            
+            // Exclude PasswordHash for security
+            return Results.Ok(new {
+                dbUser.FirstName,
+                dbUser.LastName,
+                dbUser.Email,
+                dbUser.PhoneNumber,
+                dbUser.DateOfBirth,
+                dbUser.AddressLine1,
+                dbUser.AddressLine2,
+                dbUser.City,
+                dbUser.Country,
+                dbUser.DriversLicenseNumber
+            });
+        }).RequireAuthorization();
+
+        app.MapPut("/api/auth/profile", async ([FromBody] CarRental.Api.DTOs.Auth.RegisterRequest request, ClaimsPrincipal user, CarRental.Api.Data.AppDbContext context) =>
+        {
+            var email = user.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+            var dbUser = await context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            
+            if (dbUser == null) return Results.NotFound();
+
+            dbUser.FirstName = request.FirstName;
+            dbUser.LastName = request.LastName;
+            dbUser.PhoneNumber = request.PhoneNumber;
+            dbUser.AddressLine1 = request.AddressLine1;
+            dbUser.AddressLine2 = request.AddressLine2;
+            dbUser.City = request.City;
+            dbUser.Country = request.Country;
+
+            await context.SaveChangesAsync();
+            return Results.Ok(new { Message = "Profile updated successfully" });
         }).RequireAuthorization();
     }
 }

@@ -1,57 +1,44 @@
-import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { useEffect, useState } from 'react'
-import axios from 'axios'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './routes/ProtectedRoute'
+import Sidebar from './components/Sidebar'
 import SignIn from './pages/SignIn'
 import SignUp from './pages/SignUp'
-import { useAuth } from './hooks/useAuth'
+import MainPage from './pages/MainPage'
+import ProfileSettings from './pages/ProfileSettings'
 
-function MainContent() {
-  const { user, logout } = useAuth();
-  
+const AppLayout = () => {
   return (
-    <div className="card" style={{ textAlign: 'center', padding: '4rem 2rem' }}>
-      <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Welcome to Car Rental (Phase 2 Auth)</h2>
-      <p style={{ color: 'var(--color-text-muted)', marginBottom: '2rem' }}>
-        You are logged in as {user?.email} ({user?.role})
-      </p>
-      <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-        <button onClick={logout} className="btn btn-outline">Logout</button>
+    <div style={{ display: 'flex', minHeight: 'calc(100vh - 80px)', gap: '2rem' }}>
+      <Sidebar />
+      <div style={{ flex: 1, padding: '1rem 0' }}>
+        <Outlet />
       </div>
     </div>
   );
-}
+};
 
 function App() {
-  const [health, setHealth] = useState('Checking backend...')
-
-  useEffect(() => {
-    // Smoke test for backend connection
-    axios.get('https://localhost:7020/health')
-      .then(res => setHealth(`Backend status: ${res.data.status}`))
-      .catch(err => setHealth('Backend status: Unreachable'))
-  }, [])
-
   return (
     <AuthProvider>
       <BrowserRouter>
         <Toaster position="top-right" />
-        <div className="min-h-screen" style={{ padding: '2rem' }}>
-          <header style={{ marginBottom: '2rem', textAlign: 'center' }}>
+        <div className="min-h-screen" style={{ padding: '2rem', maxWidth: '1400px', margin: '0 auto' }}>
+          <header style={{ marginBottom: '2rem' }}>
             <h1 className="text-gradient" style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>Car Rental Platform</h1>
-            <p className="glass" style={{ display: 'inline-block', padding: '0.5rem 1rem', borderRadius: '9999px', fontSize: '0.875rem' }}>
-              {health}
-            </p>
           </header>
 
-          <main style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <main>
             <Routes>
               <Route path="/signin" element={<SignIn />} />
               <Route path="/signup" element={<SignUp />} />
               <Route element={<ProtectedRoute />}>
-                <Route path="/" element={<MainContent />} />
+                <Route element={<AppLayout />}>
+                  <Route path="/" element={<MainPage />} />
+                  <Route path="/profile" element={<ProfileSettings />} />
+                  <Route path="/bookings" element={<div className="card glass"><h2>My Bookings (To be implemented in a dedicated view)</h2></div>} />
+                </Route>
               </Route>
             </Routes>
           </main>
