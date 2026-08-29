@@ -70,6 +70,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }))
 
 app.MapAuthEndpoints();
 app.MapCarEndpoints();
+app.MapAdminEndpoints();
 
 // Seed Database
 using (var scope = app.Services.CreateScope())

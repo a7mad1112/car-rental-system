@@ -6,9 +6,26 @@ public static class Seeder
 {
     public static async Task SeedAsync(AppDbContext context)
     {
+        if (!context.Users.Any(u => u.Email == "admin@carrental.com"))
+        {
+            var adminUser = new User
+            {
+                FirstName = "Admin",
+                LastName = "User",
+                Email = "admin@carrental.com",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
+                PhoneNumber = "1234567890",
+                Role = "Admin",
+                City = "System",
+                Country = "System"
+            };
+            context.Users.Add(adminUser);
+            await context.SaveChangesAsync();
+        }
+
         if (context.Cars.Any())
         {
-            return; // DB has been seeded
+            return; // Cars DB has been seeded
         }
 
         var cars = new List<Car>
