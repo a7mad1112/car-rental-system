@@ -3,7 +3,7 @@ import { useAuth } from '../hooks/useAuth';
 
 const Sidebar = () => {
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const links = [
     { name: 'Browse Cars', path: '/' },
@@ -35,6 +35,24 @@ const Sidebar = () => {
             {link.name}
           </Link>
         ))}
+        
+        <button
+          onClick={logout}
+          style={{
+            marginTop: 'auto',
+            padding: '0.75rem 1rem',
+            borderRadius: '0.5rem',
+            border: 'none',
+            color: 'var(--color-danger)',
+            backgroundColor: 'rgba(255,59,48,0.1)',
+            fontWeight: '600',
+            cursor: 'pointer',
+            textAlign: 'left',
+            transition: 'all 0.2s'
+          }}
+        >
+          Logout
+        </button>
       </nav>
     </aside>
   );
