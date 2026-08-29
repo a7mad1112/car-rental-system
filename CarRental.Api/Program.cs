@@ -69,5 +69,14 @@ app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }))
    .WithName("GetHealth");
 
 app.MapAuthEndpoints();
+app.MapCarEndpoints();
+
+// Seed Database
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var context = services.GetRequiredService<CarRental.Api.Data.AppDbContext>();
+    await CarRental.Api.Data.Seeder.SeedAsync(context);
+}
 
 app.Run();
